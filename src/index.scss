@@ -485,6 +485,99 @@ body {
   }
 }
 
+[data-state="ALPHABET_PRACTICE"] {
+  background-color: #f4f7fb;
+  color: #233247;
+
+  .canvas,
+  .top-bar {
+    display: none;
+  }
+
+  [data-screen="ALPHABET_PRACTICE"] {
+    display: grid;
+    overflow-y: auto;
+    padding: 3vmin;
+
+    .content {
+      width: min(100%, 900px);
+      margin: auto;
+      gap: 0.75rem;
+      padding: 1rem 0;
+
+      > *:not(:last-child) {
+        margin-bottom: 0;
+      }
+    }
+
+    .letter-progress {
+      color: #52667e;
+      font-size: 0.8em;
+      font-weight: var(--font-weight-bold);
+      letter-spacing: 0.12em;
+    }
+
+    h2 {
+      font-size: clamp(32px, 7vmin, 64px);
+    }
+
+    .letter-word {
+      font-size: clamp(24px, 4vmin, 34px);
+      font-weight: var(--font-weight-bold);
+      color: #3976d2;
+    }
+
+    .trace-card {
+      width: 100%;
+      height: clamp(180px, 32vh, 320px);
+      overflow: hidden;
+      border: 2px solid #d5deea;
+      border-radius: 20px;
+      background-color: white;
+      box-shadow: 0 8px 24px rgba(35, 50, 71, 0.08);
+    }
+
+    #letter-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: all;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .practice-feedback {
+      min-height: 1.2em;
+      color: #52667e;
+    }
+
+    .practice-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    button:not(.simple) {
+      border-color: #b6c4d5;
+      border-radius: 12px;
+      color: #233247;
+      background-color: white;
+      font-size: clamp(18px, 3vmin, 24px);
+      padding: 0.45em 0.9em;
+    }
+
+    button:hover,
+    button:focus-visible {
+      --border-color: #3976d2;
+    }
+
+    .simple {
+      color: #52667e;
+    }
+  }
+}
+
 [data-state="CREDITS"] {
   [data-screen="CREDITS"] {
     display: grid;

@@ -43,6 +43,10 @@ const AppMachine = createMachine(
       },
       TITLE_SCREEN: {
         on: {
+          practice: {
+            target: "ALPHABET_PRACTICE",
+            internal: false,
+          },
           next: {
             target: "INSTRUCTIONS_CRYSTAL",
             internal: false,
@@ -61,6 +65,14 @@ const AppMachine = createMachine(
           },
           debug: {
             target: "SCENE_DEBUG",
+          },
+        },
+      },
+      ALPHABET_PRACTICE: {
+        on: {
+          menu: {
+            target: "TITLE_SCREEN",
+            internal: false,
           },
         },
       },
