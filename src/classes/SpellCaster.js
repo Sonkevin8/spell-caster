@@ -11,6 +11,7 @@ import fragmentShader from "../shaders/spells/frag.glsl"
 import vertexShader from "../shaders/spells/vert.glsl"
 import { ASSETS } from "./Assets"
 import { PARTICLE_STYLES, SPELLS } from "../consts"
+import { recognizeSpell } from "../utils/spell-recognition.mjs"
 
 gsap.registerPlugin(MotionPathPlugin)
 class SpellCaster {
@@ -36,8 +37,6 @@ class SpellCaster {
     this.rechargeNotificationTimeout = null
 
     this.noRecharge = false
-    this.tutorialArcane = false
-
     this.spellStates = {
       arcane: {
         charge: 0,
@@ -147,18 +146,14 @@ class SpellCaster {
 
   setupSpells() {
     this.spells = [...document.querySelectorAll(".spell")].map((pathElement) => {
-      const pathString = pathElement.getAttribute("d")
       const spellType = pathElement.dataset.spell
       const spellID = pathElement.id
       const group = document.querySelector(`[data-spell-shape="${spellID}"]`)
-
-      const points = pathString.replace("M", "").split("L")
-      const path = this.getEvenlySpacedPoints(
-        points.map((p) => {
-          const arr = p.split(" ")
-          return { x: Number(arr[0]), y: Number(arr[1]) }
-        })
-      )
+      const pathLength = pathElement.getTotalLength()
+      const path = Array.from({ length: 64 }, (_, index) => {
+        const point = pathElement.getPointAtLength((index / 63) * pathLength)
+        return { x: point.x, y: point.y }
+      })
 
       return {
         scoreElement: group.querySelector(".score"),
@@ -178,15 +173,6 @@ class SpellCaster {
     const deltaX = pointA.x - pointB.x
     const deltaY = pointA.y - pointB.y
     return Math.sqrt(deltaX * deltaX + deltaY * deltaY)
-  }
-
-  getPathLengths(path, type) {
-    const lengths = []
-    for (let i = 0; i < path.length; i++) {
-      const point = path[i]
-      lengths.push(this.getLength({ ...point, [type]: 0 }, point))
-    }
-    return lengths
   }
 
   clearSpell() {
@@ -390,60 +376,29 @@ class SpellCaster {
 
   proccessPath() {
     this.drawInputPath()
-    if (this.tutorialArcane) {
-      const pointCount = this.spellPath.length
-      const winner = {
-        type: "arcane",
-        spell: this.spells.find((spell) => spell.type === "arcane"),
-        score: pointCount >= 3 ? 1 : 0,
-        index: this.spellNames.indexOf("arcane"),
-      }
+    const winner = recognizeSpell(this.spellPath, this.spells)
+    const results = this.spells.map((spell, index) => ({
+      type: spell.type,
+      spell,
+      score: winner && winner.type === spell.type ? winner.score : 0,
+      index,
+    }))
+    const winningResult = winner
+      ? { ...winner, spell: this.spells.find((spell) => spell.type === winner.type), index: this.spells.findIndex((spell) => spell.type === winner.type) }
+      : { type: null, score: 0, index: -1 }
 
-      if (pointCount >= 3) this.onCastSuccess(winner)
-      else this.onCastFail()
-
-      this.outputResults([winner], winner)
-      this.emitter.reset()
-      return
-    }
-
-    const points = this.getEvenlySpacedPoints(this.spellPath)
-
-    this.drawInputPoints(points)
-
-    const checks = {
-      x: this.getPathLengths(points, "x"),
-      y: this.getPathLengths(points, "y"),
-    }
-
-    const results = this.spells.map((spell, i) => {
-      const result = {
-        x: this.getCorrelation(checks.x, spell.lengths.x),
-        y: this.getCorrelation(checks.y, spell.lengths.y),
-      }
-
-      const score = (result.x + result.y) / 2
-
-      return { type: spell.type, spell, score, index: i, result }
-    })
-
-    const winner = results.reduce(
-      (currentWinner, contender) => {
-        if (contender.score <= 1 && contender.score >= 0.8 && contender.score > currentWinner.score) return contender
-        return currentWinner
-      },
-      { score: 0, type: null, index: -1 }
-    )
-
-    if (winner.type) {
-      if ((this.spellStates[winner.type].charge === 1 || this.noRecharge) && this.allowed.includes(winner.type)) {
-        this.onCastSuccess(winner)
+    if (winningResult.type) {
+      if (
+        (this.spellStates[winningResult.type].charge === 1 || this.noRecharge) &&
+        this.allowed.includes(winningResult.type)
+      ) {
+        this.onCastSuccess(winningResult)
       } else {
-        this.onInsufficientPower(winner)
+        this.onInsufficientPower(winningResult)
       }
     } else this.onCastFail()
 
-    this.outputResults(results, winner)
+    this.outputResults(results, winningResult)
 
     this.emitter.reset()
   }
@@ -599,106 +554,12 @@ class SpellCaster {
     }
   }
 
-  getCorrelation(x, y) {
-    var shortestArrayLength = 0
-    if (x.length == y.length) {
-      shortestArrayLength = x.length
-    } else if (x.length > y.length) {
-      shortestArrayLength = y.length
-    } else {
-      shortestArrayLength = x.length
-    }
-
-    var xy = []
-    var x2 = []
-    var y2 = []
-
-    for (var i = 0; i < shortestArrayLength; i++) {
-      xy.push(x[i] * y[i])
-      x2.push(x[i] * x[i])
-      y2.push(y[i] * y[i])
-    }
-
-    var sum_x = 0
-    var sum_y = 0
-    var sum_xy = 0
-    var sum_x2 = 0
-    var sum_y2 = 0
-
-    for (var i = 0; i < shortestArrayLength; i++) {
-      sum_x += x[i]
-      sum_y += y[i]
-      sum_xy += xy[i]
-      sum_x2 += x2[i]
-      sum_y2 += y2[i]
-    }
-
-    var step1 = shortestArrayLength * sum_xy - sum_x * sum_y
-    var step2 = shortestArrayLength * sum_x2 - sum_x * sum_x
-    var step3 = shortestArrayLength * sum_y2 - sum_y * sum_y
-    var step4 = Math.sqrt(step2 * step3)
-    var answer = step1 / step4
-
-    return answer
-  }
-
-  getEvenlySpacedPoints(path, numPoints = 100) {
-    const totalLength = path.reduce((length, point, index) => {
-      if (index > 0) {
-        const prevPoint = path[index - 1]
-        const deltaX = point.x - prevPoint.x
-        const deltaY = point.y - prevPoint.y
-        length += Math.sqrt(deltaX * deltaX + deltaY * deltaY)
-      }
-      return length
-    }, 0)
-
-    const segmentLength = totalLength / (numPoints - 1)
-    let currentLength = 0
-    let currentPointIndex = 0
-    const evenlySpacedPoints = [path[0]]
-    let lastPoint = null
-
-    for (let i = 1; i < numPoints - 1; i++) {
-      const targetLength = i * segmentLength
-
-      while (currentLength < targetLength) {
-        const startPoint = lastPoint ? lastPoint : path[currentPointIndex]
-        const endPoint = path[currentPointIndex + 1]
-        const deltaX = endPoint.x - startPoint.x
-        const deltaY = endPoint.y - startPoint.y
-        const segmentLength = Math.sqrt(deltaX * deltaX + deltaY * deltaY)
-
-        if (currentLength + segmentLength >= targetLength) {
-          const t = (targetLength - currentLength) / segmentLength
-          lastPoint = {
-            x: startPoint.x + t * deltaX,
-            y: startPoint.y + t * deltaY,
-          }
-
-          evenlySpacedPoints.push(lastPoint)
-          currentLength = targetLength
-        } else {
-          currentLength += segmentLength
-          lastPoint = null
-          currentPointIndex++
-        }
-      }
-    }
-
-    evenlySpacedPoints.push(path[path.length - 1])
-
-    return evenlySpacedPoints
-  }
-
   activate(limit) {
     this.allowed = limit ? [limit] : this.spellNames
-    this.tutorialArcane = limit === "arcane"
     this.machine.send("activate")
   }
 
   deactivate() {
-    this.tutorialArcane = false
     this.machine.send("deactivate")
   }
 
