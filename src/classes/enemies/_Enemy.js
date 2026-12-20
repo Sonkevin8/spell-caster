@@ -6,11 +6,14 @@ import { SPELLS } from "../../consts"
 import { SOUNDS } from "../sounds/SoundController"
 
 export class Enemy {
-  constructor(sim, demon, spell) {
+  constructor(sim, demon, spell, options = {}) {
     this.machine = interpret(EnemyMachine)
     this.sim = sim
     this.timeOffset = Math.random() * (Math.PI * 2)
     this.state = this.machine.initialState.value
+    this.isBoss = options.isBoss === true
+    this.health = this.isBoss ? (options.health || 10) : 1
+    this.maxHealth = this.health
 
     this.uniforms = demon.uniforms
     this.onDeadCallback = null
@@ -36,6 +39,11 @@ export class Enemy {
       else if (item.name.includes("skull")) this.elements.skullParts.push(item)
 
       if (item.name === "cloak") {
+        if (this.isBoss && item.material) {
+          item.material.emissive = item.material.emissive || { r: 1, g: 0, b: 0 }
+          item.material.emissive.set?.("#ff2a12")
+          item.material.emissiveIntensity = 0.8
+        }
         item.material.onBeforeCompile = (shader) => {
           console.log("COMPILING SHADER")
         }
@@ -79,7 +87,23 @@ export class Enemy {
   }
 
   kill() {
-    this.machine.send("kill")
+    if (this.isBoss && this.health > 1) {
+      this.health--
+      this.uniforms.freeze.value = 1
+      gsap.to(this.uniforms.freeze, {
+        value: 0,
+        duration: 0.35,
+      })
+      gsap.to(this.model.scene.position, {
+        x: this.model.scene.position.x + (Math.random() - 0.5) * 0.08,
+        duration: 0.08,
+        yoyo: true,
+        repeat: 3,
+      })
+      this.machine.send("recover")
+    } else {
+      this.machine.send("kill")
+    }
   }
 
   accend() {
@@ -87,7 +111,9 @@ export class Enemy {
   }
 
   getSuckedIntoTheAbyss() {
-    this.machine.send("vortex")
+    if (!this.isBoss) {
+      this.machine.send("vortex")
+    }
   }
 
   onStateChange = (state) => {
@@ -175,11 +201,12 @@ export class Enemy {
           this.emitter.idle()
           this.model.scene.visible = true
           this.location.energyEmitter.start()
+          const bossScale = this.isBoss ? 1.35 : 0.9
           this.animations.push(
             gsap.fromTo(
               this.model.scene.scale,
               { x: 0.1, y: 0.001, z: 0.1 },
-              { x: 0.9, y: 0.9, z: 0.9, ease: "power4.out", duration: 0.2 }
+              { x: bossScale, y: bossScale, z: bossScale, ease: "power4.out", duration: 0.2 }
             )
           )
           this.animations.push(gsap.fromTo(this.modelOffset, { y: 0 }, { y: -0.05, ease: "back", duration: 0.5 }))

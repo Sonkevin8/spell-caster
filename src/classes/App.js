@@ -40,12 +40,13 @@ const DOM = {
 
 const ENEMY_SETTINGS = {
   lastSent: 0,
-  sendFrequency: 5,
+  sendFrequency: 6,
   sendFrequencyReduceBy: 0.2,
-  minSendFrequency: 2,
-  totalSend: 42,
+  minSendFrequency: 3,
+  totalSend: 36,
   sendCount: 0,
   killCount: 0,
+  bossHealth: 7,
 }
 
 export class App {
@@ -57,7 +58,7 @@ export class App {
     this.elapsedGameTime = 0
     this.health = 1
     this.healthDecay = 0.01
-    this.healthReplenish = 0.015
+    this.healthReplenish = 0.02
     this.rotating = false
     this.noise = createNoise3D()
     this.rotationSpeed = 0.2
@@ -579,11 +580,14 @@ export class App {
     DOM.demonCount.innerText = this.enemyState.killCount
   }
 
-  addEnemy(forceLocation, forceSpell) {
+  addEnemy(forceLocation, forceSpell, isBoss = false) {
     if (["GAME_RUNNING", "ENDLESS_MODE", "INSTRUCTIONS_DEMON"].indexOf(this.appState) >= 0) {
       const location = forceLocation ? forceLocation : this.getFreeLocation()
       if (location && this.enemyState.sendCount < this.enemyState.totalSend) {
-        const enemy = new Enemy(this.sim, this.enemyPool.borrowDemon(), forceSpell)
+        const enemy = new Enemy(this.sim, this.enemyPool.borrowDemon(), forceSpell, {
+          isBoss,
+          health: this.enemyState.bossHealth,
+        })
         enemy.spawn(location)
         if (enemy.emitter) this.addEmitter(enemy.emitter)
 
@@ -678,7 +682,8 @@ export class App {
               es.sendFrequency -= es.sendFrequencyReduceBy
               if (es.sendFrequency < es.minSendFrequency) es.sendFrequency = es.minSendFrequency
 
-              this.addEnemy()
+              const isBoss = !this.endlessMode && es.sendCount + 1 >= es.totalSend
+              this.addEnemy(null, null, isBoss)
             }
           }
         }
