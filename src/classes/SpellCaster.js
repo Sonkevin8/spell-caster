@@ -63,7 +63,8 @@ class SpellCaster {
 
     if (window.DEBUG.casting) {
       document.querySelector("#spell-stats").style.display = "block"
-      document.querySelector("#spell-helper").style.display = "block"
+      const spellHelper = document.querySelector("#spell-helper")
+      if (spellHelper) spellHelper.style.display = "block"
     }
 
     this.spellPath = []

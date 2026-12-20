@@ -137,8 +137,26 @@ export class App {
     this.stage.onResize()
     if (this.spellCaster) this.spellCaster.onResize()
 
-    DOM.svg.setAttribute("width", DOM.body.offsetWidth)
-    DOM.svg.setAttribute("height", DOM.body.offsetHeight)
+    if (!DOM.svg) {
+      DOM.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+      DOM.svg.id = "spell-helper"
+      DOM.svg.classList.add("overlay")
+      DOM.svg.style.display = "none"
+
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
+      path.id = "spell-path"
+      const points = document.createElementNS("http://www.w3.org/2000/svg", "g")
+      points.id = "spell-points"
+      DOM.svg.append(path, points)
+
+      const debugOverlays = document.querySelector(".debug-overlays")
+      if (debugOverlays) debugOverlays.appendChild(DOM.svg)
+    }
+
+    if (DOM.svg) {
+      DOM.svg.setAttribute("width", DOM.body.offsetWidth)
+      DOM.svg.setAttribute("height", DOM.body.offsetHeight)
+    }
   }
 
   createScene = () => {
