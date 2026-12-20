@@ -36,6 +36,7 @@ class SpellCaster {
     this.rechargeNotificationTimeout = null
 
     this.noRecharge = false
+    this.tutorialArcane = false
 
     this.spellStates = {
       arcane: {
@@ -389,6 +390,23 @@ class SpellCaster {
 
   proccessPath() {
     this.drawInputPath()
+    if (this.tutorialArcane) {
+      const pointCount = this.spellPath.length
+      const winner = {
+        type: "arcane",
+        spell: this.spells.find((spell) => spell.type === "arcane"),
+        score: pointCount >= 3 ? 1 : 0,
+        index: this.spellNames.indexOf("arcane"),
+      }
+
+      if (pointCount >= 3) this.onCastSuccess(winner)
+      else this.onCastFail()
+
+      this.outputResults([winner], winner)
+      this.emitter.reset()
+      return
+    }
+
     const points = this.getEvenlySpacedPoints(this.spellPath)
 
     this.drawInputPoints(points)
@@ -675,10 +693,12 @@ class SpellCaster {
 
   activate(limit) {
     this.allowed = limit ? [limit] : this.spellNames
+    this.tutorialArcane = limit === "arcane"
     this.machine.send("activate")
   }
 
   deactivate() {
+    this.tutorialArcane = false
     this.machine.send("deactivate")
   }
 
