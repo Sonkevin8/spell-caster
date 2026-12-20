@@ -161,18 +161,8 @@ class SpellCaster {
         type: spellType,
         id: spellID,
         path,
-        lengths: {
-          x: this.getPathLengths(path, "x"),
-          y: this.getPathLengths(path, "y"),
-        },
       }
     })
-  }
-
-  getLength(pointA, pointB) {
-    const deltaX = pointA.x - pointB.x
-    const deltaY = pointA.y - pointB.y
-    return Math.sqrt(deltaX * deltaX + deltaY * deltaY)
   }
 
   clearSpell() {
@@ -377,6 +367,7 @@ class SpellCaster {
   proccessPath() {
     this.drawInputPath()
     const winner = recognizeSpell(this.spellPath, this.spells)
+    const winnerIndex = winner ? this.spells.findIndex((spell) => spell.type === winner.type) : -1
     const results = this.spells.map((spell, index) => ({
       type: spell.type,
       spell,
@@ -384,7 +375,7 @@ class SpellCaster {
       index,
     }))
     const winningResult = winner
-      ? { ...winner, spell: this.spells.find((spell) => spell.type === winner.type), index: this.spells.findIndex((spell) => spell.type === winner.type) }
+      ? { ...winner, spell: this.spells[winnerIndex], index: winnerIndex }
       : { type: null, score: 0, index: -1 }
 
     if (winningResult.type) {

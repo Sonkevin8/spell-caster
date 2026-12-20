@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { recognizeSpell } from "../src/utils/spell-recognition.mjs"
+import { readFileSync } from "node:fs"
+import { recognizeSpell, parseSvgPolyline } from "../src/utils/spell-recognition.mjs"
 
 const spells = [
   {
@@ -38,6 +39,10 @@ const spells = [
   },
 ]
 
+const html = readFileSync(new URL("../src/index.html", import.meta.url), "utf8")
+const realSpells = [...html.matchAll(/<path\s+id="spell-shape-([^"]+)"[\s\S]*?class="spell"[\s\S]*?d="([^"]+)"/g)]
+  .map(([, type, pathData]) => ({ type, path: parseSvgPolyline(pathData) }))
+
 test("recognizes translated, resized, reversed drawings", () => {
   for (const spell of spells) {
     const drawing = spell.path
@@ -46,6 +51,19 @@ test("recognizes translated, resized, reversed drawings", () => {
       .map(({ x, y }) => ({ x: 120 + x * 360, y: 80 + y * 240 }))
 
     assert.equal(recognizeSpell(drawing, spells)?.type, spell.type)
+  }
+})
+
+test("recognizes the spell paths used by the game", () => {
+  assert.equal(realSpells.length, 3)
+
+  for (const spell of realSpells) {
+    const drawing = spell.path
+      .slice()
+      .reverse()
+      .map(({ x, y }) => ({ x: 50 + x * 2, y: 70 + y * 2 }))
+
+    assert.equal(recognizeSpell(drawing, realSpells)?.type, spell.type)
   }
 })
 

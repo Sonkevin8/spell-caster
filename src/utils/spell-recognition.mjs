@@ -6,6 +6,18 @@ function getDistance(start, end) {
   return Math.hypot(end.x - start.x, end.y - start.y)
 }
 
+export function parseSvgPolyline(pathData) {
+  const points = []
+  const commandPattern = /[ML]\s*(-?(?:\d+\.?\d*|\.\d+))[\s,]+(-?(?:\d+\.?\d*|\.\d+))/gi
+  let match
+
+  while ((match = commandPattern.exec(pathData))) {
+    points.push({ x: Number(match[1]), y: Number(match[2]) })
+  }
+
+  return points
+}
+
 function resamplePath(points) {
   if (!Array.isArray(points) || points.length < 2) return null
 
