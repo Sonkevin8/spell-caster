@@ -50,10 +50,6 @@ export const EnemyMachine = createMachine(
       },
       TAGGED: {
         on: {
-          recover: {
-            target: "ALIVE",
-            internal: false,
-          },
           kill: {
             target: "ANIMATING_OUT",
             internal: false,

@@ -1,8 +1,8 @@
-# Spell Caster
+# Letter Learner
 
-A browser-based spell-casting game. Defend the crystal from a horde of demons
-using three spells. Each spell uses a changing uppercase letter or digit as its
-casting gesture. The title screen also includes an alphabet tracing activity.
+A browser-based alphabet tracing activity for young learners. Children can trace
+uppercase and lowercase letters, practice at their own pace, and read a simple
+example word for each letter.
 
 ## Run locally
 

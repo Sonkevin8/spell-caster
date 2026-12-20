@@ -251,33 +251,6 @@ body {
         width: 100%;
         fill: none;
       }
-
-      .spell-preview {
-        display: block;
-        height: 70px;
-        width: 100%;
-        stroke: white;
-        stroke-width: 3;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        vector-effect: non-scaling-stroke;
-      }
-
-      .spell-character {
-        display: block;
-        color: white;
-        font-size: 2rem;
-        font-weight: 700;
-        line-height: 1;
-        text-align: center;
-      }
-
-      .charge-indicator {
-        display: block;
-        height: 8px;
-        margin-top: 0.35rem;
-        overflow: visible;
-      }
     }
 
     .info {
@@ -295,15 +268,12 @@ body {
 
     .charge-path {
       stroke-width: 6;
-      stroke-linecap: round;
       stroke-dasharray: var(--length) var(--length);
       stroke-dashoffset: calc(((1 - var(--charge))) * var(--length));
     }
 
     .guide-path {
       stroke: rgba(255, 255, 255, 0.2);
-      stroke-width: 6;
-      stroke-linecap: round;
     }
 
     .spell-details {
@@ -325,25 +295,6 @@ body {
       cursor: pointer;
       pointer-events: all;
       display: grid;
-
-      .spell-details {
-        flex-direction: column;
-        gap: 0.3rem;
-      }
-
-      .info {
-        display: flex;
-
-        h4 {
-          font-size: 0.75rem;
-          margin: 0;
-          text-align: center;
-        }
-
-        p {
-          display: none;
-        }
-      }
 
       .spell-path {
         &.ready {
@@ -372,10 +323,6 @@ body {
 
       .spell-path {
         width: 160px;
-
-        .spell-character {
-          font-size: 5rem;
-        }
 
         .check {
           transition: none;
@@ -685,15 +632,6 @@ body {
   max-width: 400px;
   opacity: 0;
   transition: opacity 1s ease-in-out;
-
-  g {
-    display: none;
-  }
-
-  text {
-    fill: white;
-    font: 700 280px Arial, sans-serif;
-  }
 
   &.show {
     opacity: 0.5;
