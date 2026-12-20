@@ -133,7 +133,7 @@
                 <svg class="check" xmlns="http://www.w3.org/2000/svg" width="27" height="20" viewBox="0 0 27 20" fill="none">
                   <use href="#check" />
                 </svg> 
-                <span class="spell-character" data-spell-character="arcane">A</span>
+                <svg class="spell-preview" aria-label="Arcane shape" viewBox="0 0 113 86"><use href="#spell-shape-arcane" /></svg>
                 <svg class="charge-indicator" data-flip-spell xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 8" fill="none">
                   <path class="guide-path" d="M2 4H98" />
                   <path id="spell-path-viz-arcane" class="charge-path" d="M2 4H98" stroke="#9BCFFF"/>
@@ -141,7 +141,7 @@
               </div>
               <div class="info">
                 <h4 data-flip-spell>Arcane</h4>
-                <p data-flip-spell>Draw the shown letter or number to fire a bolt that kills one demon. It recharges quickly.</p>
+                <p data-flip-spell>Draw the shown shape to fire a bolt that kills one demon. It recharges quickly.</p>
               </div>
             </div>
             
@@ -150,7 +150,7 @@
                 <svg class="check" xmlns="http://www.w3.org/2000/svg" width="27" height="20" viewBox="0 0 27 20" fill="none">
                   <use href="#check" />
                 </svg> 
-                <span class="spell-character" data-spell-character="fire">B</span>
+                <svg class="spell-preview" aria-label="Fire shape" viewBox="0 0 145 73"><use href="#spell-shape-fire" /></svg>
                 <svg class="charge-indicator" data-flip-spell xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 8" fill="none">
                   <path class="guide-path" d="M2 4H98" />
                   <path id="spell-path-viz-fire" class="charge-path" d="M2 4H98" stroke="#F2C092" />
@@ -158,7 +158,7 @@
               </div>
               <div class="info">
                 <h4 data-flip-spell>Fire</h4>
-                <p data-flip-spell>Draw the shown letter or number to release two fireballs.</p>
+                <p data-flip-spell>Draw the shown shape to release two fireballs.</p>
               </div>
             </div>
             
@@ -167,7 +167,7 @@
                 <svg class="check" xmlns="http://www.w3.org/2000/svg" width="27" height="20" viewBox="0 0 27 20" fill="none">
                   <use href="#check" />
                 </svg> 
-                <span class="spell-character" data-spell-character="vortex">C</span>
+                <svg class="spell-preview" aria-label="Vortex shape" viewBox="0 0 86 111"><use href="#spell-shape-vortex" /></svg>
                 <svg class="charge-indicator" data-flip-spell xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 8" fill="none">
                   <path class="guide-path" d="M2 4H98" />
                   <path id="spell-path-viz-vortex" class="charge-path" d="M2 4H98" stroke="#C5F298" />
@@ -175,7 +175,7 @@
               </div>
               <div class="info">
                 <h4 data-flip-spell>Vortex</h4>
-                <p data-flip-spell>Draw the shown letter or number to pull every demon into a vortex. It takes longer to recharge.</p>
+                <p data-flip-spell>Draw the shown shape to pull every demon into a vortex. It takes longer to recharge.</p>
               </div>
             </div>
              
@@ -262,8 +262,8 @@
 
         <div data-screen="INSTRUCTIONS_CAST" class="instructions-cast">
           <div class="content">
-            <svg id="spell-guide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 505 385" fill="none" aria-label="Draw the shown character to cast Arcane">
-              <text id="spell-guide-character" x="252.5" y="215" text-anchor="middle">A</text>
+            <svg id="spell-guide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 505 385" fill="none" aria-label="Draw the Arcane shape to cast Arcane">
+              <use href="#spell-shape-arcane" transform="translate(196.5 149.5) scale(1)" />
               <g filter="url(#filter0_d_200_49)">
                 <path d="M20.3333 47C20.3333 61.7276 32.2724 73.6667 47 73.6667C61.7276 73.6667 73.6667 61.7276 73.6667 47C73.6667 32.2724 61.7276 20.3333 47 20.3333C32.2724 20.3333 20.3333 32.2724 20.3333 47ZM249.464 217.536C251.417 219.488 254.583 219.488 256.536 217.536L288.355 185.716C290.308 183.763 290.308 180.597 288.355 178.645C286.403 176.692 283.237 176.692 281.284 178.645L253 206.929L224.716 178.645C222.763 176.692 219.597 176.692 217.645 178.645C215.692 180.597 215.692 183.763 217.645 185.716L249.464 217.536ZM42 47V339.5H52V47H42ZM67 364.5H460V354.5H67V364.5ZM485 339.5V67H475V339.5H485ZM460 42H273V52H460V42ZM248 67V214H258V67H248ZM273 42C259.193 42 248 53.1929 248 67H258C258 58.7157 264.716 52 273 52V42ZM485 67C485 53.1929 473.807 42 460 42V52C468.284 52 475 58.7157 475 67H485ZM460 364.5C473.807 364.5 485 353.307 485 339.5H475C475 347.784 468.284 354.5 460 354.5V364.5ZM42 339.5C42 353.307 53.1929 364.5 67 364.5V354.5C58.7157 354.5 52 347.784 52 339.5H42Z" fill="white"/>
               </g>
@@ -280,13 +280,13 @@
                 </filter>
               </defs>
             </svg>
-            <p data-fade>Draw the character shown here to cast Arcane and destroy the demon. You can use multiple strokes; pause briefly when you finish.</p>
+            <p data-fade>Draw the Arcane shape shown here to destroy the demon. Pause briefly when you finish.</p>
           </div>
         </div>
 
         <div data-screen="INSTRUCTIONS_SPELLS" class="instructions-spells">
           <div class="content">
-            <p data-fade>Arcane, Fire, and Vortex each have a different power. Draw the random letter or number shown on a spell card to cast it. Spells take time to recharge.</p>
+            <p data-fade>Arcane, Fire, and Vortex each have a different shape and power. Draw the matching shape on a spell card to cast it. Spells take time to recharge.</p>
             <p data-fade>Now, stand tall and protect the crystal. The fate of our world rests in your hands.</p>
             <button data-fade data-send="next">Start</button>
           </div>

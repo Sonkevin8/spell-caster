@@ -11,7 +11,6 @@ import fragmentShader from "../shaders/spells/frag.glsl"
 import vertexShader from "../shaders/spells/vert.glsl"
 import { ASSETS } from "./Assets"
 import { PARTICLE_STYLES, SPELLS } from "../consts"
-import { pickDistinctCharacters, recognizeCharacter } from "../utils/character-recognition.mjs"
 
 gsap.registerPlugin(MotionPathPlugin)
 class SpellCaster {
@@ -34,7 +33,6 @@ class SpellCaster {
     this.chargingNotification = document.querySelector(".charging-notification")
     this.chargingNotificationSpellName = this.chargingNotification.querySelector(".charging-spell")
     this.spellGuide = document.querySelector("#spell-guide")
-    this.spellGuideCharacter = document.querySelector("#spell-guide-character")
 
     this.rechargeNotificationTimeout = null
     this.strokeEndTimeout = null
@@ -48,24 +46,18 @@ class SpellCaster {
       arcane: {
         charge: 0,
         rechargeRate: 0.25,
-        character: "",
-        characterElement: this.spellsInfoElement.querySelector('[data-spell-character="arcane"]'),
         svg: this.spellsInfoElement.querySelector("#spell-svg-viz-arcane"),
         path: this.spellsInfoElement.querySelector("#spell-path-viz-arcane"),
       },
       fire: {
         charge: 0,
         rechargeRate: 0.09,
-        character: "",
-        characterElement: this.spellsInfoElement.querySelector('[data-spell-character="fire"]'),
         svg: this.spellsInfoElement.querySelector("#spell-svg-viz-fire"),
         path: this.spellsInfoElement.querySelector("#spell-path-viz-fire"),
       },
       vortex: {
         charge: 0,
         rechargeRate: 0.05,
-        character: "",
-        characterElement: this.spellsInfoElement.querySelector('[data-spell-character="vortex"]'),
         svg: this.spellsInfoElement.querySelector("#spell-svg-viz-vortex"),
         path: this.spellsInfoElement.querySelector("#spell-path-viz-vortex"),
       },
@@ -73,7 +65,6 @@ class SpellCaster {
 
     this.spellNames = Object.keys(this.spellStates)
     this.allowed = this.spellNames
-    this.randomizeCharacters()
 
     if (window.DEBUG.casting) {
       document.querySelector("#spell-stats").style.display = "block"
@@ -158,45 +149,98 @@ class SpellCaster {
   }
 
   setupSpells() {
-    this.spells = this.spellNames.map((type, index) => {
-      const group = document.querySelector(`[data-spell-shape="spell-shape-${type}"]`)
+    this.spells = [...document.querySelectorAll(".spell")].map((pathElement, index) => {
+      const spellID = pathElement.id
+      const spellType = pathElement.dataset.spell
+      const pathString = pathElement.getAttribute("d")
+      const group = document.querySelector(`[data-spell-shape="${spellID}"]`)
+      const points = pathString.replace("M", "").split("L").map((point) => {
+        const [x, y] = point.trim().split(" ").map(Number)
+        return { x, y }
+      })
+      const path = this.getEvenlySpacedPoints(points)
+
       return {
-        type,
+        type: spellType,
         index,
+        id: spellID,
+        path,
+        lengths: {
+          x: this.getPathLengths(path, "x"),
+          y: this.getPathLengths(path, "y"),
+        },
         groupElement: group,
         scoreElement: group && group.querySelector(".score"),
       }
     })
   }
 
-  randomizeCharacters() {
-    const characters = pickDistinctCharacters(this.spellNames.length)
-    if (characters.length !== this.spellNames.length) {
-      throw new Error("Unable to assign a distinct character to each spell")
-    }
-
-    this.spellNames.forEach((type, index) => this.setCharacter(type, characters[index]))
+  getLength(pointA, pointB) {
+    return Math.sqrt((pointA.x - pointB.x) ** 2 + (pointA.y - pointB.y) ** 2)
   }
 
-  setCharacter(type, character) {
-    const state = this.spellStates[type]
-    state.character = character
-    state.characterElement.textContent = character
-    state.characterElement.setAttribute("aria-label", `Draw ${character} to cast ${type}`)
-
-    if (type === "arcane" && this.spellGuideCharacter) {
-      this.spellGuideCharacter.textContent = character
-    }
+  getPathLengths(path, type) {
+    return path.map((point) => this.getLength({ ...point, [type]: 0 }, point))
   }
 
-  setNextCharacter(type) {
-    const excluded = this.spellNames
-      .filter((spell) => spell !== type)
-      .map((spell) => this.spellStates[spell].character)
-      .concat(this.spellStates[type].character)
-    const [character] = pickDistinctCharacters(1, excluded)
-    if (!character) throw new Error(`Unable to choose a new target for ${type}`)
-    this.setCharacter(type, character)
+  getCorrelation(x, y) {
+    const length = Math.min(x.length, y.length)
+    let sumX = 0
+    let sumY = 0
+    let sumXY = 0
+    let sumX2 = 0
+    let sumY2 = 0
+
+    for (let i = 0; i < length; i++) {
+      sumX += x[i]
+      sumY += y[i]
+      sumXY += x[i] * y[i]
+      sumX2 += x[i] * x[i]
+      sumY2 += y[i] * y[i]
+    }
+
+    const numerator = length * sumXY - sumX * sumY
+    const denominator = Math.sqrt((length * sumX2 - sumX * sumX) * (length * sumY2 - sumY * sumY))
+    return denominator === 0 ? 0 : numerator / denominator
+  }
+
+  getEvenlySpacedPoints(path, numPoints = 100) {
+    if (!path || path.length < 2) return path || []
+
+    let totalLength = 0
+    for (let i = 1; i < path.length; i++) {
+      totalLength += this.getLength(path[i - 1], path[i])
+    }
+    if (totalLength === 0) return path
+
+    const segmentLength = totalLength / (numPoints - 1)
+    const evenlySpacedPoints = [path[0]]
+    let currentLength = 0
+    let segmentIndex = 0
+
+    for (let i = 1; i < numPoints - 1; i++) {
+      const targetLength = i * segmentLength
+      while (
+        segmentIndex < path.length - 1 &&
+        currentLength + this.getLength(path[segmentIndex], path[segmentIndex + 1]) < targetLength
+      ) {
+        currentLength += this.getLength(path[segmentIndex], path[segmentIndex + 1])
+        segmentIndex++
+      }
+
+      if (segmentIndex >= path.length - 1) break
+      const start = path[segmentIndex]
+      const end = path[segmentIndex + 1]
+      const length = this.getLength(start, end)
+      const progress = length === 0 ? 0 : (targetLength - currentLength) / length
+      evenlySpacedPoints.push({
+        x: start.x + (end.x - start.x) * progress,
+        y: start.y + (end.y - start.y) * progress,
+      })
+    }
+
+    evenlySpacedPoints.push(path[path.length - 1])
+    return evenlySpacedPoints
   }
 
   clearSpell() {
@@ -409,21 +453,33 @@ class SpellCaster {
     this.drawInputPath()
     this.drawInputPoints(this.gestureStrokes.flat())
 
-    const recognition = recognizeCharacter(
-      this.gestureStrokes,
-      this.spells.map(({ type }) => ({ type, character: this.spellStates[type].character }))
-    )
-    const results = this.spells.map((spell) => ({
-      type: spell.type,
-      spell,
-      score: recognition && recognition.type === spell.type ? recognition.score : 0,
-      index: spell.index,
-    }))
-    const winner = results.find(({ type }) => recognition && type === recognition.type) || {
-      type: null,
-      score: 0,
-      index: -1,
+    const points = this.getEvenlySpacedPoints(this.spellPath)
+    const checks = {
+      x: this.getPathLengths(points, "x"),
+      y: this.getPathLengths(points, "y"),
     }
+
+    const results = this.spells.map((spell) => {
+      const result = {
+        x: this.getCorrelation(checks.x, spell.lengths.x),
+        y: this.getCorrelation(checks.y, spell.lengths.y),
+      }
+      return {
+        type: spell.type,
+        spell,
+        score: (result.x + result.y) / 2,
+        index: spell.index,
+        result,
+      }
+    })
+
+    const winner = results.reduce(
+      (currentWinner, contender) =>
+        contender.score <= 1 && contender.score >= 0.8 && contender.score > currentWinner.score
+          ? contender
+          : currentWinner,
+      { score: 0, type: null, index: -1 }
+    )
 
     if (winner.type) {
       if ((this.spellStates[winner.type].charge === 1 || this.noRecharge) && this.allowed.includes(winner.type)) {
@@ -453,7 +509,6 @@ class SpellCaster {
   onCastSuccess(spell) {
     this.castSpell = spell
     this.spellStates[spell.type].charge = this.noRecharge ? 1 : 0
-    this.setNextCharacter(spell.type)
     this.machine.send("success")
 
     SOUNDS.play("cast")
@@ -595,7 +650,7 @@ class SpellCaster {
     if (limit === "arcane" && this.spellGuide) {
       this.spellGuide.setAttribute(
         "aria-label",
-        `Draw ${this.spellStates.arcane.character} to cast Arcane`
+        "Draw the Arcane shape to cast Arcane"
       )
     }
     this.machine.send("activate")
@@ -689,7 +744,6 @@ class SpellCaster {
   }
 
   reset(disableCharging = false) {
-    this.randomizeCharacters()
     this.spellNames.forEach((spell) => {
       this.spellStates[spell].charge = disableCharging ? 1 : 0
     })
