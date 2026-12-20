@@ -252,6 +252,17 @@ body {
         fill: none;
       }
 
+      .spell-preview {
+        display: block;
+        height: 70px;
+        width: 100%;
+        stroke: white;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vector-effect: non-scaling-stroke;
+      }
+
       .spell-character {
         display: block;
         color: white;
