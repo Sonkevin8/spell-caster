@@ -32,7 +32,7 @@ const DOM = {
   controls: document.querySelector(".controls"),
   canvas: document.querySelector(".canvas"),
   svg: document.querySelector("#spell-helper"),
-  demonCount: document.querySelector("[data-demon-count]"),
+  demonCount: [...document.querySelectorAll("[data-demon-count]")],
   spellGuide: document.querySelector("#spell-guide"),
   chargingNotification: document.querySelector(".charging-notification"),
 }
@@ -589,7 +589,7 @@ export class App {
   }
 
   updateOnScreenEnemyInfo() {
-    DOM.demonCount.innerText = this.enemyState.killCount
+    DOM.demonCount.forEach((element) => (element.innerText = this.enemyState.killCount))
   }
 
   addEnemy(forceLocation, forceSpell) {
