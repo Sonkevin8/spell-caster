@@ -24,7 +24,6 @@ import { Torch } from "./Torch"
 import { Screens } from "./Screens"
 import { VortexSpellEmitter } from "./emitters/VortexSpellEmitter"
 import { WinEmitter } from "./emitters/WinEmitter"
-import { AlphabetPractice } from "./AlphabetPractice"
 
 const DOM = {
   body: document.body,
@@ -78,7 +77,6 @@ export class App {
     }
 
     this.screens = new Screens(DOM.app, this.machine)
-    this.alphabetPractice = new AlphabetPractice()
 
     this.enemyState = { ...ENEMY_SETTINGS }
 
@@ -324,9 +322,6 @@ export class App {
           this.resetRotation()
           this.stage.useOrbitControls = false
           this.stage.moveCamera("crystalOffset")
-          break
-        case "ALPHABET_PRACTICE":
-          this.alphabetPractice.start()
           break
         case "SCENE_DEBUG":
           this.resetRotation()

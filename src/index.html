@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Letter Learner</title>
+    <title>Spell Caster</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   
@@ -203,30 +203,13 @@
 
         <div data-screen="TITLE_SCREEN" class="title">
           <div class="content">
-            <h1 data-fade>Letter<br/>Learner</h1>
-            <p data-fade>Practice the alphabet by tracing letters and learning a word for each one.</p>
-            <button data-send="practice" data-fade>Start learning</button>
+            <h1 data-fade>Spell<br/>Caster</h1>
+            <button data-send="next" data-fade>Start</button>
             <ul class="button-row">
+              <li><button data-fade class="simple" data-send="skip">Skip instructions</button></li>
+              <li><button data-fade class="simple" data-send="endless">Endless mode</button></li>
               <li><button data-fade class="simple" data-send="credits">Credits</button></li>
             </ul>
-          </div>
-        </div>
-
-        <div data-screen="ALPHABET_PRACTICE" class="alphabet-practice">
-          <div class="content">
-            <p class="letter-progress" data-letter-progress>LETTER 1 OF 26</p>
-            <h2>Trace <span data-letter-name>Aa</span></h2>
-            <p class="letter-word" data-letter-word>A is for apple.</p>
-            <div class="trace-card">
-              <canvas id="letter-canvas" aria-label="Drawing area to trace A and a"></canvas>
-            </div>
-            <p class="practice-feedback" data-letter-feedback aria-live="polite">Trace A and a, then say: "A is for apple."</p>
-            <div class="practice-controls">
-              <button type="button" data-letter-action="previous">Previous</button>
-              <button type="button" data-letter-action="clear">Clear drawing</button>
-              <button type="button" data-letter-action="next">Next letter</button>
-            </div>
-            <button class="simple" data-send="menu">Back to menu</button>
           </div>
         </div>
         
